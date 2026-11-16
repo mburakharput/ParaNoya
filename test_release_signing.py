@@ -42,8 +42,14 @@ class OfflineSigningTests(unittest.TestCase):
             sign_installer(self.key_path, self.installer, config_path=self.config)
         self.assertFalse((self.root / f"ParaNoya-{self.version}-manifest.json").exists())
 
-    def test_rejects_wrong_installer_name(self):
-        other = self.root / "other.exe"
+    def test_accepts_custom_installer_name(self):
+        other = self.root / "ParaNoya Custom Installer.exe"
+        other.write_bytes(b"synthetic setup data")
+        manifest, _ = sign_installer(self.key_path, other, config_path=self.config)
+        self.assertEqual(json.loads(manifest.read_bytes())["name"], other.name)
+
+    def test_rejects_unsafe_installer_name(self):
+        other = self.root / "bad..exe"
         other.write_bytes(b"data")
         with self.assertRaises(ValueError):
             sign_installer(self.key_path, other, config_path=self.config)
