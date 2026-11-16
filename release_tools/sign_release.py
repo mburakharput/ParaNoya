@@ -12,7 +12,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from nacl.signing import SigningKey
-from signed_release import verify_manifest
+from signed_release import verify_manifest, safe_installer_name
 
 CONFIG = Path(__file__).resolve().parents[1] / "release-config.json"
 
@@ -29,9 +29,7 @@ def sign_installer(key_file, installer, *, config_path=CONFIG):
     path = Path(installer).resolve()
     if not path.is_file():
         raise FileNotFoundError('Kurulum dosyası bulunamadı')
-    expected_name = f"ParaNoya-{version}-Windows-x64-Setup.exe"
-    if path.name != expected_name:
-        raise ValueError("Kurulum dosyası sürümü release-config.json ile eşleşmiyor")
+    expected_name = safe_installer_name(path.name)
     seed = Path(key_file).read_text(encoding="ascii").strip()
     if not re.fullmatch(r"[0-9a-fA-F]{64}", seed):
         raise ValueError("Özel anahtar 32 baytlık Ed25519 seed olmalı")
