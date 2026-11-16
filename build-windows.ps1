@@ -105,8 +105,15 @@ VSVersionInfo(
         if (-not (Test-Path $main) -or -not (Test-Path $helper)) {
             throw 'Ana EXE veya guncelleme yardimcisi derleme ciktisinda eksik.'
         }
-        if (-not (Test-Path (Join-Path $built 'release-config.json'))) {
-            throw 'Surumlu guncelleme yapilandirmasi pakete eklenmedi.'
+        # PyInstaller onedir uses _internal for Analysis datas (the updater
+        # is a separate onefile executable with its own embedded config).
+        $embeddedConfig = Join-Path $built '_internal\release-config.json'
+        if (-not (Test-Path -LiteralPath $embeddedConfig -PathType Leaf)) {
+            throw "Surumlu guncelleme yapilandirmasi eksik: $embeddedConfig"
+        }
+        $embedded = Get-Content -LiteralPath $embeddedConfig -Raw -Encoding UTF8 | ConvertFrom-Json
+        if ($embedded.version -cne $Version -or $embedded.repository -cne 'mburakharput/uygulama-guncellemeleri' -or $embedded.asset_prefix -cne 'ParaNoya') {
+            throw "Derlenmis guncelleme yapilandirmasi talep edilen surumle veya uygulama kimligiyle uyusmuyor: $Version"
         }
 
         # Keep the standalone updater self-test and app smoke test from CI.
