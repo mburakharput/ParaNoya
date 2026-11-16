@@ -15,12 +15,11 @@ class CentralDiscoveryTests(unittest.TestCase):
     def test_reject_old_version(self):
         self.assertIsNone(candidate(self.config, {"tag_name": "ParaNoya-v1.2.5.3"}))
 
-    def test_reject_unsafe_url(self):
+    def test_bad_manifest_url_cannot_discover_release(self):
         release = {"tag_name": "ParaNoya-v1.2.5.5", "assets": [
-            {"name": "ParaNoya-1.2.5.5-Windows-x64-Setup.exe", "state": "uploaded",
-             "browser_download_url": "https://evil.example/setup.exe", "digest": "sha256:" + "0"*64}]}
-        with self.assertRaises(UpdateError):
-            candidate(self.config, release)
+            {"name": "ParaNoya-1.2.5.5-manifest.json", "state": "uploaded",
+             "browser_download_url": "https://evil.example/manifest.json"}]}
+        self.assertIsNone(candidate(self.config, release))
 
     def test_valid_metadata_is_not_an_install_authorization(self):
         release = {"tag_name": "ParaNoya-v1.2.5.5", "assets": [
