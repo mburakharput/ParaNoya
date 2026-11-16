@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 import re
 import tempfile
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, quote
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 
 from central_updates import UpdateError, authenticate_candidate
@@ -47,16 +47,31 @@ def download_verified(config, item, *, cancelled=None):
     if not isinstance(item, dict):
         raise UpdateError("Geçersiz güncelleme bilgisi")
     version = item.get("version", "")
-    expected_name = f"ParaNoya-{version}-Windows-x64-Setup.exe"
-    expected_url = (f"https://github.com/{config.get('repository')}/releases/download/"
-                    f"ParaNoya-v{version}/{expected_name}")
-    if (not re.fullmatch(r"[0-9]+(?:\.[0-9]+){2,3}", version)
-            or item.get("name") != expected_name or item.get("url") != expected_url):
-        raise UpdateError("Sürüm veya indirme adresi eşleşmiyor")
-    if (type(item.get("size")) is not int or not 0 < item["size"] <= 2 * 1024**3
-            or not re.fullmatch(r"[0-9a-f]{64}", item.get("sha256", ""))):
+    if not isinstance(version, str) or not re.fullmatch(r"[0-9]+(?:\\.[0-9]+){2,3}", version):
+        raise UpdateError("Güncelleme sürümü geçersiz")
+    # Reject obviously untrusted caller metadata without any network access.
+    from signed_release import safe_installer_name, SignatureError
+    try:
+        safe_installer_name(item.get("name"))
+    except SignatureError as exc:
+        raise UpdateError("Kurulum dosyası adı güvenli değil") from exc
+    tentative_url = (f"https://github.com/{config.get('repository')}/releases/download/"
+                     f"ParaNoya-v{version}/{quote(item['name'], safe='')}")
+    if (config.get("repository") != "mburakharput/uygulama-guncellemeleri" or
+            item.get("url") != tentative_url):
+        raise UpdateError("Güncelleme bağlantısı eşleşmiyor")
+    # Re-authenticate and compare every field before downloading anything.
+    authenticated = authenticate_candidate(config, item)
+    for field in ("version", "name", "url", "size", "sha256"):
+        if authenticated.get(field) != item.get(field):
+            raise UpdateError("İndirme bilgileri imzalı kayıtla eşleşmiyor")
+    expected_name = authenticated["name"]
+    expected_url = authenticated["url"]
+    _validate_url(expected_url)
+    if (type(authenticated["size"]) is not int or
+            not 0 < authenticated["size"] <= 2 * 1024**3 or
+            not re.fullmatch(r"[0-9a-f]{64}", authenticated["sha256"])):
         raise UpdateError("Kurulum bilgileri hatalı")
-    authenticate_candidate(config, item)  # retrieves and verifies the signed record again
     folder = Path(tempfile.mkdtemp(prefix="paranoya-verified-"))
     partial = folder / "setup.partial"
     target = folder / expected_name
