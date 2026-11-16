@@ -25,6 +25,7 @@ from v04_core import month_add, cards,create_card,purchase,pay_card,upcoming,sha
 from finance_core import (DB_DIR, DB_PATH, money, open_db, migrate, get_profiles, add_account,
                           add_transaction, accounts_with_balances, summary, add_member, get_members, add_shared_expense, member_expenses, transfer)
 from reporting_core import monthly_trend, category_expenses
+from central_updates import load_config
 
 
 from PySide6.QtCore import QThread, Signal
@@ -324,7 +325,7 @@ class App(QMainWindow):
         migrate_products(self.db)
         self._row_ids={'account':[], 'card':[], 'kmh':[]}
         self.dark = False
-        self.setWindowTitle('ParaNoya · Paranın peşini bırakma! · v1.2.5.8')
+        self.setWindowTitle(f"ParaNoya · Paranın peşini bırakma! · v{load_config()['version']}")
         icon_path=Path(__file__).parent/'assets'/'paranoya.ico'
         if not icon_path.is_file():
             icon_path=Path(__file__).parent/'assets'/'paranoya_mascot.png'
