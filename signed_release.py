@@ -17,8 +17,8 @@ def _no_duplicate_keys(pairs):
 def safe_installer_name(name):
     """Only an unambiguous Windows filename, never a path, URL or traversal."""
     if (not isinstance(name, str) or len(name) > 180 or
-            not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 ._-]*\\.exe", name, re.IGNORECASE) or
-            ".." in name or name.endswith(" ") or "/" in name or "\\\\" in name or ":" in name or
+            not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 ._-]*\.exe", name, re.IGNORECASE) or
+            ".." in name or name.endswith(" ") or "/" in name or "\\" in name or ":" in name or
             name.rstrip(" .").upper().split(".")[0] in
             {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(1, 10)),
              *(f"LPT{i}" for i in range(1, 10))}):
