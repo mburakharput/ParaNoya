@@ -53,7 +53,9 @@ try {
     if (Test-Path $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
     if (Test-Path $output) { Remove-Item -LiteralPath $output -Recurse -Force }
     New-Item -ItemType Directory -Path $generated -Force | Out-Null
-    $config | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath (Join-Path $generated 'release-config.json') -Encoding UTF8
+    # Windows PowerShell 5.1 Set-Content -Encoding UTF8 adds a BOM; json.loads(utf-8) rejects it.
+    $utf8 = New-Object System.Text.UTF8Encoding($false)
+    [IO.File]::WriteAllText((Join-Path $generated 'release-config.json'), ($config | ConvertTo-Json -Depth 12), $utf8)
 
     $v = ($fileParts -join ', ')
     $versionText = @"
@@ -72,7 +74,7 @@ VSVersionInfo(
     VarFileInfo([VarStruct('Translation', [1033, 1200])])
   ])
 "@
-    Set-Content -LiteralPath (Join-Path $generated 'windows-version.txt') -Value $versionText -Encoding UTF8
+    [IO.File]::WriteAllText((Join-Path $generated 'windows-version.txt'), $versionText, $utf8)
 
     Push-Location $repo
     try {
