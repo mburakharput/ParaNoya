@@ -4,12 +4,12 @@ import hashlib
 import json
 from pathlib import Path
 from central_updates import load_config
-from signed_release import verify_manifest
+from signed_release import verify_manifest, safe_installer_name
 
 
 def verify_installer(installer):
     path=Path(installer);config=load_config();version=config['version']
-    if path.name!=f'ParaNoya-{version}-Windows-x64-Setup.exe':raise ValueError('Kurulum sürümü eşleşmiyor')
+    safe_installer_name(path.name)
     prefix=path.with_name(f'ParaNoya-{version}-manifest.json')
     raw=prefix.read_bytes();signature=prefix.with_suffix(prefix.suffix+'.sig').read_text(encoding='ascii')
     digest=hashlib.sha256()
