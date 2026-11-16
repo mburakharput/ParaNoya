@@ -29,7 +29,7 @@ class InstalledUpdatePreflightTests(unittest.TestCase):
         self.patcher = patch("update_install_preflight.load_config", return_value={"updates_enabled": True, "version": "1.2.5.3"})
         self.patcher.start()
         self.addCleanup(self.patcher.stop)
-        self.auth_patcher = patch("update_install_preflight.authenticate_candidate", return_value=True)
+        self.auth_patcher = patch("update_install_preflight.authenticate_candidate", side_effect=lambda _config, item: item)
         self.auth_patcher.start()
         self.addCleanup(self.auth_patcher.stop)
 
