@@ -2,9 +2,9 @@
 import json
 import re
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, quote
 from urllib.request import Request, urlopen
-from signed_release import verify_manifest, SignatureError
+from signed_release import read_signed_manifest, SignatureError
 
 class UpdateError(RuntimeError):
     pass
@@ -29,6 +29,7 @@ def load_config(path=None):
     return config
 
 def candidate(config, release):
+    """Discover the existing version-named manifest, not any guessed setup name."""
     if release.get("draft") or release.get("prerelease"):
         return None
     tag = release.get("tag_name", "")
@@ -37,29 +38,18 @@ def candidate(config, release):
     ver = tag[len(config["tag_prefix"]):]
     if version_tuple(ver) <= version_tuple(config["version"]):
         return None
-    name = f"ParaNoya-{ver}-Windows-x64-Setup.exe"
     prefix = f"https://github.com/{config['repository']}/releases/download/{tag}/"
-    matching = [a for a in release.get("assets", []) if a.get("name") == name and a.get("state") == "uploaded"]
-    if len(matching) != 1:
-        return None
-    asset = matching[0]
-    url = asset.get("browser_download_url", "")
-    parsed = urlsplit(url)
-    if parsed.scheme != "https" or parsed.netloc != "github.com" or url != prefix + name:
-        raise UpdateError("Güncelleme bağlantısı güvenli değil")
-    if not re.fullmatch(r"sha256:[0-9a-f]{64}", asset.get("digest", "")):
-        raise UpdateError("Kurulumun SHA-256 doğrulaması eksik")
-    size = asset.get("size")
-    if type(size) is not int or not 0 < size <= 2 * 1024**3:
-        raise UpdateError("Kurulum boyutu geçersiz")
+    assets = release.get("assets", [])
+    if not isinstance(assets, list):
+        raise UpdateError("Yayın dosya listesi geçersiz")
     links = {}
     for field, suffix in (("manifest_url", "-manifest.json"), ("signature_url", "-manifest.json.sig")):
         filename = f"ParaNoya-{ver}{suffix}"
-        match = [a for a in release.get("assets", []) if a.get("name") == filename and a.get("state") == "uploaded"]
+        match = [a for a in assets if a.get("name") == filename and a.get("state") == "uploaded"]
         if len(match) != 1 or match[0].get("browser_download_url") != prefix + filename:
-            raise UpdateError("İmzalı sürüm kaydı eksik")
+            return None
         links[field] = prefix + filename
-    return {"version": ver, "url": url, "name": name, "sha256": asset["digest"][7:], "size": size, **links}
+    return {"version": ver, "tag": tag, "release_assets": assets, **links}
 
 def _read_small(url):
     # GitHub assets may redirect. A host allowlist limits where metadata is retrieved.
@@ -82,18 +72,42 @@ def _read_small(url):
 
 
 def authenticate_candidate(config, item):
+    """Verify the publisher signature FIRST, then select the exact signed EXE."""
     key = config.get("signing_public_key", "")
-    if not re.fullmatch(r"[0-9a-f]{64}", key):
+    if not isinstance(key, str) or not re.fullmatch(r"[0-9a-f]{64}", key):
         raise UpdateError("Yayıncı doğrulama anahtarı henüz yapılandırılmadı")
+    version = item.get("version", "")
+    tag = "ParaNoya-v" + version
+    if (item.get("tag") != tag or
+            item.get("manifest_url") != f"https://github.com/{config['repository']}/releases/download/{tag}/ParaNoya-{version}-manifest.json" or
+            item.get("signature_url") != item["manifest_url"] + ".sig"):
+        raise UpdateError("Sürüm manifesti veya etiketi eşleşmiyor")
     manifest = _read_small(item["manifest_url"])
     try:
         signature = _read_small(item["signature_url"]).decode("ascii")
-        verify_manifest(key, manifest, signature, version=item["version"],
-                        name=item["name"], size=item["size"], sha256=item["sha256"])
+        record = read_signed_manifest(key, manifest, signature, version=version)
     except (SignatureError, UnicodeError) as exc:
         raise UpdateError("Güncelleme imzası doğrulanamadı") from exc
-    return item
-
+    assets = item.get("release_assets", [])
+    if not isinstance(assets, list):
+        raise UpdateError("Yayın dosyaları geçersiz")
+    name = record["name"]
+    # Count ALL name matches, even those not marked 'uploaded', to reject ambiguity.
+    matching = [a for a in assets if isinstance(a, dict) and a.get("name") == name]
+    if len(matching) != 1 or matching[0].get("state") != "uploaded":
+        raise UpdateError("İmzalı EXE yayında tekil olarak bulunamadı")
+    asset = matching[0]
+    prefix = f"https://github.com/{config['repository']}/releases/download/{tag}/"
+    url = prefix + quote(name, safe="")
+    if (asset.get("browser_download_url") != url or
+            asset.get("digest") != "sha256:" + record["sha256"] or
+            type(asset.get("size")) is not int or asset["size"] != record["size"]):
+        raise UpdateError("İmzalı EXE ile GitHub yayın kaydı eşleşmiyor")
+    verified = {**item, "name": name, "url": url, "size": record["size"], "sha256": record["sha256"]}
+    for field in ("name", "url", "size", "sha256"):
+        if field in item and item[field] != verified[field]:
+            raise UpdateError("Güncelleme bilgisi imzalı kayıtla eşleşmiyor")
+    return verified
 
 def check(config=None):
     """Only metadata discovery. Disabled unless a trusted configuration enables it."""
