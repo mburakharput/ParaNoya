@@ -10,6 +10,7 @@ from pathlib import Path
 import sys
 
 from central_updates import UpdateError, load_config, version_tuple, authenticate_candidate
+from signed_release import safe_installer_name, SignatureError
 from installed_app import trusted_install_folder
 
 def check_install_preflight(installer, item, *, executable=None, local_app_data=None,
@@ -52,8 +53,10 @@ def check_install_preflight(installer, item, *, executable=None, local_app_data=
     version = item.get("version", "")
     if not isinstance(version, str) or version_tuple(version) <= version_tuple(config["version"]):
         raise UpdateError("Güncelleme sürümü mevcut sürümden yeni olmalı")
-    if name != f"ParaNoya-{version}-Windows-x64-Setup.exe":
-        raise UpdateError("Kurulum adı sürümle eşleşmiyor")
+    try:
+        safe_installer_name(name)
+    except SignatureError as exc:
+        raise UpdateError("Kurulum dosyası adı geçersiz") from exc
     size = item.get("size")
     digest = item.get("sha256")
     if path.name != name or not isinstance(size, int) or isinstance(size, bool):
@@ -62,7 +65,9 @@ def check_install_preflight(installer, item, *, executable=None, local_app_data=
         raise UpdateError("Kurulum özeti geçersiz")
     # Recheck the signed release metadata immediately before handoff.
     # A matching local SHA-256 is not sufficient without publisher authentication.
-    authenticate_candidate(config, item)
+    authenticated = authenticate_candidate(config, item)
+    if any(authenticated.get(field) != item.get(field) for field in ("version", "name", "url", "size", "sha256")):
+        raise UpdateError("İmzalı kurulum bilgisi eşleşmiyor")
     if path.stat().st_size != size:
         raise UpdateError("Kurulum dosyası boyutu değişmiş")
     sha = hashlib.sha256()
