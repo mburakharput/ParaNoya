@@ -47,7 +47,7 @@ def download_verified(config, item, *, cancelled=None):
     if not isinstance(item, dict):
         raise UpdateError("Geçersiz güncelleme bilgisi")
     version = item.get("version", "")
-    if not isinstance(version, str) or not re.fullmatch(r"[0-9]+(?:\\.[0-9]+){2,3}", version):
+    if not isinstance(version, str) or not re.fullmatch(r"[0-9]+(?:\.[0-9]+){2,3}", version):
         raise UpdateError("Güncelleme sürümü geçersiz")
     # Reject obviously untrusted caller metadata without any network access.
     from signed_release import safe_installer_name, SignatureError
