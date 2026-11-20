@@ -1,3 +1,4 @@
+from write_transaction import write_transaction
 from datetime import date, timedelta
 import calendar
 from finance_core import money
@@ -43,7 +44,8 @@ def cards(db, profile):
       FROM credit_cards c WHERE c.profile_id=? ORDER BY c.id''',(profile,)).fetchall()
 
 def create_card(db,profile,name,statement_day,due_day,limit_cents):
-    if not name.strip() or not 1<=statement_day<=31 or not 1<=due_day<=31 or limit_cents<0:
+    if (type(limit_cents) is not int or type(statement_day) is not int or type(due_day) is not int or
+            not name.strip() or not 1<=statement_day<=31 or not 1<=due_day<=31 or limit_cents<0):
         raise ValueError('Kart bilgilerini kontrol edin.')
     with db:
         db.execute('INSERT INTO credit_cards(profile_id,name,statement_day,due_day,credit_limit_cents) VALUES (?,?,?,?,?)',(profile,name.strip(),statement_day,due_day,limit_cents))
@@ -52,34 +54,51 @@ def month_add(d,n):
     y=d.year+(d.month-1+n)//12; m=(d.month-1+n)%12+1
     return date(y,m,min(d.day,calendar.monthrange(y,m)[1]))
 
+def due_in_month(origin, offset, due_day):
+    month = month_add(origin.replace(day=1), offset)
+    return month.replace(day=min(due_day, calendar.monthrange(month.year, month.month)[1]))
+
+
 def first_due(purchase_date,statement_day,due_day):
-    # Simple projected schedule: the first payment due date is the first 'due_day' strictly after purchase.
-    # Not bank-specific; statements can differ. UI labels it an estimated schedule.
-    d=date(purchase_date.year,purchase_date.month,min(due_day,calendar.monthrange(purchase_date.year,purchase_date.month)[1]))
-    if d<=purchase_date: d=month_add(date(purchase_date.year,purchase_date.month,min(due_day,calendar.monthrange(purchase_date.year,purchase_date.month)[1])),1)
-    return d
+    # Estimated dates only: bank-specific holidays and statement rules may differ.
+    # A purchase after this month's statement cutoff belongs to the next cycle.
+    closing_day=min(statement_day,calendar.monthrange(purchase_date.year,purchase_date.month)[1])
+    closing=purchase_date.replace(day=closing_day)
+    if purchase_date>closing:
+        closing=month_add(closing,1)
+        closing=closing.replace(day=min(statement_day,calendar.monthrange(closing.year,closing.month)[1]))
+    due=date(closing.year,closing.month,min(due_day,calendar.monthrange(closing.year,closing.month)[1]))
+    if due<=closing:
+        due=due_in_month(closing,1,due_day)
+    return due
 
 def purchase(db,profile,card_id,category,description,amount,installments,purchased=None):
-    if amount<=0 or not 1<=installments<=60 or not category.strip():
-        raise ValueError('Alışveriş tutarı/taksit/kategori geçersiz.')
-    row=db.execute('SELECT statement_day,due_day FROM credit_cards WHERE id=? AND profile_id=?',(card_id,profile)).fetchone()
-    if not row: raise ValueError('Kart bu çalışma alanına ait değil.')
-    day=date.fromisoformat(purchased) if purchased else date.today()
-    first=first_due(day,*row)
-    q,r=divmod(amount,installments)
-    with db:
+    with write_transaction(db):
+        if (type(amount) is not int or type(installments) is not int or
+                amount<=0 or not 1<=installments<=60 or amount<installments or not category.strip()):
+            raise ValueError('Alışveriş tutarı/taksit/kategori geçersiz.')
+        row=db.execute('SELECT statement_day,due_day,credit_limit_cents FROM credit_cards WHERE id=? AND profile_id=?',(card_id,profile)).fetchone()
+        if not row: raise ValueError('Kart bu çalışma alanına ait değil.')
+        outstanding=db.execute('''SELECT COALESCE(SUM(p.total_cents),0)
+            - COALESCE((SELECT SUM(cp.amount_cents) FROM card_payments cp WHERE cp.card_id=?),0)
+            FROM card_purchases p WHERE p.card_id=?''',(card_id,card_id)).fetchone()[0]
+        if outstanding+amount>row[2]:
+            raise ValueError('Alışveriş kartın kullanılabilir limitini aşıyor.')
+        day=date.fromisoformat(purchased) if purchased else date.today()
+        first=first_due(day,row[0],row[1])
+        q,r=divmod(amount,installments)
         cursor=db.execute('INSERT INTO card_purchases(card_id,category,description,total_cents,installments,purchase_date) VALUES (?,?,?,?,?,?)',(card_id,category.strip(),description.strip(),amount,installments,day.isoformat()))
-        db.executemany('INSERT INTO card_installments(purchase_id,sequence,due_date,amount_cents) VALUES (?,?,?,?)',[(cursor.lastrowid,i+1,month_add(first,i).isoformat(),q+(1 if i<r else 0)) for i in range(installments)])
-    return cursor.lastrowid
+        db.executemany('INSERT INTO card_installments(purchase_id,sequence,due_date,amount_cents) VALUES (?,?,?,?)',[(cursor.lastrowid,i+1,due_in_month(first,i,row[1]).isoformat(),q+(1 if i<r else 0)) for i in range(installments)])
+        return cursor.lastrowid
 
 def pay_card(db,profile,card_id,account_id,amount):
-    if amount<=0: raise ValueError('Ödeme pozitif olmalı.')
-    row=db.execute('SELECT 1 FROM credit_cards WHERE id=? AND profile_id=?',(card_id,profile)).fetchone()
-    acct=db.execute('SELECT 1 FROM accounts WHERE id=? AND profile_id=?',(account_id,profile)).fetchone()
-    debt=db.execute('''SELECT COALESCE(SUM(p.total_cents),0)-COALESCE((SELECT SUM(amount_cents) FROM card_payments WHERE card_id=?),0) FROM card_purchases p WHERE p.card_id=?''',(card_id,card_id)).fetchone()[0]
-    if not row or not acct or amount>debt:raise ValueError('Hesap, kart veya borç tutarı geçersiz.')
-    # Payments reduce card debt and bank/cash balances; NEVER add another expense.
-    with db:
+    with write_transaction(db):
+        if type(amount) is not int or amount<=0: raise ValueError('Ödeme pozitif tam kuruş olmalı.')
+        row=db.execute('SELECT 1 FROM credit_cards WHERE id=? AND profile_id=?',(card_id,profile)).fetchone()
+        acct=db.execute('SELECT 1 FROM accounts WHERE id=? AND profile_id=?',(account_id,profile)).fetchone()
+        debt=db.execute('''SELECT COALESCE(SUM(p.total_cents),0)-COALESCE((SELECT SUM(amount_cents) FROM card_payments WHERE card_id=?),0) FROM card_purchases p WHERE p.card_id=?''',(card_id,card_id)).fetchone()[0]
+        if not row or not acct or amount>debt:raise ValueError('Hesap, kart veya borç tutarı geçersiz.')
+        # Payments reduce card debt and bank/cash balances; NEVER add another expense.
         db.execute('INSERT INTO card_payments(card_id,account_id,amount_cents) VALUES (?,?,?)',(card_id,account_id,amount))
         # allocate payment to oldest unpaid installments, accounting for prior allocations
         remaining=amount
@@ -102,7 +121,9 @@ def edit_shared_split(db,tx_id,allocation):
     row=db.execute('SELECT amount_cents FROM transactions WHERE id=? AND profile_id=2 AND kind="expense"',(tx_id,)).fetchone()
     previous=dict(db.execute('SELECT member_id,amount_cents FROM expense_splits WHERE transaction_id=?',(tx_id,)).fetchall())
     allowed={r[0] for r in db.execute('SELECT id FROM family_members WHERE active=1')}
-    if not row or not previous or not allocation or not set(allocation).issubset(allowed) or any(v<0 for v in allocation.values()) or sum(allocation.values())!=row[0]:
+    if (not row or not previous or not isinstance(allocation,dict) or not allocation or
+            not set(allocation).issubset(allowed) or any(type(v) is not int or v<0 for v in allocation.values()) or
+            sum(allocation.values())!=row[0]):
         raise ValueError('Paylaşım geçersiz: payların toplamı gider tutarına eşit olmalı.')
     with db:
         db.execute('DELETE FROM expense_splits WHERE transaction_id=?',(tx_id,))

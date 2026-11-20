@@ -27,13 +27,16 @@ LOGO_IDS = {
  'Citibank':'citibank', 'Hayat Finans':'hayatfinans',
  'Golden Global Yatırım Bankası':'goldenglobal',
  'Tera Bank':'terabank', 'Arap Türk Bankası':'atbank',
- 'Ziraat Dinamik':None, 'Turkish Bank':None,
+ 'Ziraat Dinamik':None,
 }
+BUNDLED_LOGOS={'Ziraat Dinamik':Path(__file__).parent/'assets'/'banks'/'ziraatdinamik.png'}
 
 def logo_dir(root=None):
     return (Path(root) if root is not None else DB_DIR / 'bank_logos')
 
 def logo_path(bank, root=None):
+    bundled=BUNDLED_LOGOS.get(bank)
+    if bundled is not None and bundled.is_file():return bundled
     slug = LOGO_IDS.get(bank)
     if not slug:
         return None
@@ -45,12 +48,14 @@ def missing_logos(root=None):
     folder=logo_dir(root)
     return sorted({slug for slug in LOGO_IDS.values() if slug and not (folder/(slug+'.svg')).is_file()})
 
-def fetch_logos(root=None, timeout=12):
+def fetch_logos(root=None, timeout=12, cancelled=None):
     """Explicitly invoked downloader: return counts and errors; never erase existing files."""
     dest = logo_dir(root)
     dest.mkdir(parents=True, exist_ok=True)
     downloaded, present, failures = 0, 0, []
     for slug in sorted({s for s in LOGO_IDS.values() if s}):
+        if cancelled is not None and cancelled():
+            break
         path = dest / (slug + '.svg')
         if path.is_file():
             present += 1

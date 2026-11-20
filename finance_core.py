@@ -8,6 +8,7 @@ from decimal import Decimal
 
 DB_DIR = Path(os.environ['PARANOYA_DATA_DIR']) if os.environ.get('PARANOYA_DATA_DIR') else Path.home() / 'AileFinans'
 DB_PATH = DB_DIR / 'ailefinans.db'
+MAX_SCHEMA_VERSION = 8
 
 
 def money(cents):
@@ -91,6 +92,8 @@ def get_profiles(db):
 
 
 def add_account(db, profile, name, kind, opening_cents):
+    if type(opening_cents) is not int:
+        raise ValueError('Açılış bakiyesi tam kuruş olarak girilmeli.')
     name = name.strip()
     if not name or kind not in ('cash', 'bank'):
         raise ValueError('Geçerli bir hesap adı ve türü girin.')
@@ -100,6 +103,8 @@ def add_account(db, profile, name, kind, opening_cents):
 
 
 def add_transaction(db, profile, account, kind, category, description, amount_cents):
+    if type(amount_cents) is not int:
+        raise ValueError('İşlem tutarı tam kuruş olarak girilmeli.')
     if amount_cents <= 0 or kind not in ('income', 'expense') or not category.strip():
         raise ValueError('İşlem türü, kategori veya tutar geçersiz.')
     with db:
@@ -152,6 +157,8 @@ def get_members(db):
 
 
 def add_shared_expense(db, profile, account, category, description, amount_cents, allocation):
+    if type(amount_cents) is not int or not isinstance(allocation, dict) or any(type(v) is not int for v in allocation.values()):
+        raise ValueError('Ortak gider ve paylar tam kuruş olarak girilmeli.')
     # Split describes attribution only. Actual money movement occurs once, in transactions.
     if amount_cents <= 0 or not allocation or any(v < 0 for v in allocation.values()) or sum(allocation.values()) != amount_cents:
         raise ValueError('Pay toplamları gider tutarına eşit olmalı.')
@@ -177,6 +184,8 @@ def member_expenses(db):
 
 
 def transfer(db, profile, from_account, to_account, cents, note=''):
+    if type(cents) is not int:
+        raise ValueError('Transfer tutarı tam kuruş olarak girilmeli.')
     if cents <= 0 or from_account == to_account:
         raise ValueError('Pozitif tutar ve farklı iki hesap seçin.')
     with db:
@@ -191,9 +200,22 @@ def transfer(db, profile, from_account, to_account, cents, note=''):
 _migrate_previous = migrate
 def migrate(path=DB_PATH):
     path=Path(path)
+    version=0
     if path.exists():
         with closing(open_db(path)) as db, db:
             version=db.execute('PRAGMA user_version').fetchone()[0]
+            # Identify legacy ParaNoya databases before changing their schema.
+            # An unrelated SQLite file must never be converted in place.
+            tables={row[0] for row in db.execute(
+                "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")}
+            if tables and 'profiles' not in tables:
+                raise ValueError('Bu dosya ParaNoya veritabanı değil; kayıtlar değiştirilmedi.')
+            if 'profiles' in tables:
+                columns={row[1] for row in db.execute('PRAGMA table_info(profiles)')}
+                if not {'id','name','kind'}.issubset(columns):
+                    raise ValueError('ParaNoya profil tablosu tanınmadı; kayıtlar değiştirilmedi.')
+            if version > MAX_SCHEMA_VERSION:
+                raise ValueError('Veritabanı daha yeni bir ParaNoya sürümüne ait; güncel uygulamayı kullanın.')
             if version < 4 and db.execute("SELECT 1 FROM sqlite_master WHERE name='accounts'").fetchone():
                 stamp=datetime.now().strftime('%Y%m%d_%H%M%S_%f')
                 with closing(sqlite3.connect(path.with_name(f'{path.stem}.v03_backup_{stamp}{path.suffix}'))) as backup, backup:
@@ -203,7 +225,9 @@ def migrate(path=DB_PATH):
     from v04_core import upgrade
     db=open_db(path)
     try:
-        upgrade(db)
+        # Do not lower the full application's schema marker on every startup.
+        if version < 4:
+            upgrade(db)
         from kmh_core import migrate_kmh
         migrate_kmh(db)
     finally:db.close()
