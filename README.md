@@ -4,7 +4,7 @@
 **Platform:** Windows, Python 3, PySide6  
 **Uygulama adı:** ParaNoya — Paranın peşini bırakma!  
 **Kaynak depo:** https://github.com/mburakharput/ParaNoya  
-**Merkezî yayın deposu:** https://github.com/mburakharput/uygulama-guncellemeleri
+**Merkezî yayın deposu:** https://github.com/mburakharput/Software-Releases
 
 Bu belge, eski geliştirme sürümü açıklamalarının ve güncel çalışma talimatlarının
 tekleştirilmiş karşılığıdır. Önceki sürümlerin ayrıntılı değişiklikleri GitHub
@@ -62,7 +62,7 @@ güncelleme yapılandırmasında derleme sırasında eşleştirilir.
 
 ## Güncelleme ve yayın güvenliği
 
-Güncellemeler yalnız `mburakharput/uygulama-guncellemeleri` deposundaki
+Güncellemeler yalnız `mburakharput/Software-Releases` deposundaki
 `ParaNoya-v<SÜRÜM>` etiketinden değerlendirilir. Yayın manifesti
 `ParaNoya-<SÜRÜM>-manifest.json` ve imzası `.sig` adıyla bulunur.
 Mevcut güvenilir Ed25519 **açık** anahtarı ile imza doğrulanır; uygulama kimliği,
