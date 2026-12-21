@@ -4,6 +4,7 @@ __pycache__/
 build/
 dist/
 installer-output/
+release-output/
 *.db
 *.db-*
 *.sqlite*
@@ -14,3 +15,6 @@ backups/
 documents/
 AileFinans/
 smoke-*.json
+
+# Optional user-supplied OCR binaries; never commit vendor executables
+packaging/ocr-runtime/
