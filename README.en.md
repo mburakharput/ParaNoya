@@ -28,7 +28,7 @@
 **Platform:** Windows, Python 3, PySide6  
 **Application:** ParaNoya — Keep track of your money!  
 **Source repository:** https://github.com/mburakharput/ParaNoya  
-**Central release repository:** https://github.com/mburakharput/uygulama-guncellemeleri
+**Central release repository:** https://github.com/mburakharput/Software-Releases
 
 This document consolidates earlier development notes and current operating instructions. Detailed changes from previous versions are available in GitHub history; the current release summary is in `RELEASE-NOTES.md`.
 
