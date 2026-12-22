@@ -28,7 +28,7 @@
 **Platform:** Windows, Python 3, PySide6  
 **Uygulama adı:** ParaNoya — Paranın peşini bırakma!  
 **Kaynak depo:** https://github.com/mburakharput/ParaNoya  
-**Merkezî yayın deposu:** https://github.com/mburakharput/uygulama-guncellemeleri
+**Merkezî yayın deposu:** https://github.com/mburakharput/Software-Releases
 
 Bu belge, eski geliştirme sürümü açıklamalarının ve güncel çalışma talimatlarının
 tekleştirilmiş karşılığıdır. Önceki sürümlerin ayrıntılı değişiklikleri GitHub
