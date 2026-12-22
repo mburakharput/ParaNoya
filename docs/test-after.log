@@ -1,0 +1,279 @@
+.....................................................................................E...............................................................EEE...../usr/lib/python3.13/ast.py:50: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f3821b97970>
+  return compile(source, filename, mode, flags,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.13/ast.py:50: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f382150f010>
+  return compile(source, filename, mode, flags,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.13/ast.py:50: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f382150ef20>
+  return compile(source, filename, mode, flags,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+...............................ss......E....EEE..EEEEE.....EEE
+======================================================================
+ERROR: test_dashboard_expenses_include_card_purchases_and_other_categories (tests.finance.test_audit_integrity.AuditIntegrityTests.test_dashboard_expenses_include_card_purchases_and_other_categories)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/pn/ParaNoya-kaynak/tests/finance/test_audit_integrity.py", line 78, in test_dashboard_expenses_include_card_purchases_and_other_categories
+    from ailefinans import App
+  File "/tmp/pn/ParaNoya-kaynak/ailefinans.py", line 9, in <module>
+    from PySide6.QtCore import Qt, QSize, QEventLoop, QRectF, QDate, QUrl, QEvent
+ModuleNotFoundError: No module named 'PySide6'
+
+======================================================================
+ERROR: tests.ui.test_bank_visuals (unittest.loader._FailedTest.tests.ui.test_bank_visuals)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: tests.ui.test_bank_visuals
+Traceback (most recent call last):
+  File "/usr/lib/python3.13/unittest/loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/usr/lib/python3.13/unittest/loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "/tmp/pn/ParaNoya-kaynak/tests/ui/test_bank_visuals.py", line 8, in <module>
+    from PySide6.QtWidgets import QApplication
+ModuleNotFoundError: No module named 'PySide6'
+
+
+======================================================================
+ERROR: tests.ui.test_central_update_ui (unittest.loader._FailedTest.tests.ui.test_central_update_ui)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: tests.ui.test_central_update_ui
+Traceback (most recent call last):
+  File "/usr/lib/python3.13/unittest/loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/usr/lib/python3.13/unittest/loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "/tmp/pn/ParaNoya-kaynak/tests/ui/test_central_update_ui.py", line 5, in <module>
+    from src.ui.central_update_ui import DownloadWorker
+  File "/tmp/pn/ParaNoya-kaynak/src/ui/central_update_ui.py", line 2, in <module>
+    from PySide6.QtCore import QObject, QThread, Signal
+ModuleNotFoundError: No module named 'PySide6'
+
+
+======================================================================
+ERROR: tests.ui.test_in_app_updates (unittest.loader._FailedTest.tests.ui.test_in_app_updates)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: tests.ui.test_in_app_updates
+Traceback (most recent call last):
+  File "/usr/lib/python3.13/unittest/loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/usr/lib/python3.13/unittest/loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "/tmp/pn/ParaNoya-kaynak/tests/ui/test_in_app_updates.py", line 8, in <module>
+    from PySide6.QtWidgets import QApplication,QWidget,QPushButton,QMessageBox,QStackedWidget,QDialog
+ModuleNotFoundError: No module named 'PySide6'
+
+
+======================================================================
+ERROR: tests.ui.test_restore_ui (unittest.loader._FailedTest.tests.ui.test_restore_ui)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: tests.ui.test_restore_ui
+Traceback (most recent call last):
+  File "/usr/lib/python3.13/unittest/loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/usr/lib/python3.13/unittest/loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "/tmp/pn/ParaNoya-kaynak/tests/ui/test_restore_ui.py", line 5, in <module>
+    from PySide6.QtCore import QLockFile
+ModuleNotFoundError: No module named 'PySide6'
+
+
+======================================================================
+ERROR: tests.updates.test_central_updates (unittest.loader._FailedTest.tests.updates.test_central_updates)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: tests.updates.test_central_updates
+Traceback (most recent call last):
+  File "/usr/lib/python3.13/unittest/loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/usr/lib/python3.13/unittest/loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "/tmp/pn/ParaNoya-kaynak/tests/updates/test_central_updates.py", line 2, in <module>
+    from src.updates.central_updates import load_config, check, candidate, UpdateError
+  File "/tmp/pn/ParaNoya-kaynak/src/updates/central_updates.py", line 7, in <module>
+    from src.updates.signed_release import read_signed_manifest, SignatureError
+  File "/tmp/pn/ParaNoya-kaynak/src/updates/signed_release.py", line 4, in <module>
+    from nacl.exceptions import BadSignatureError
+ModuleNotFoundError: No module named 'nacl'
+
+
+======================================================================
+ERROR: tests.updates.test_installed_app (unittest.loader._FailedTest.tests.updates.test_installed_app)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: tests.updates.test_installed_app
+Traceback (most recent call last):
+  File "/usr/lib/python3.13/unittest/loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/usr/lib/python3.13/unittest/loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "/tmp/pn/ParaNoya-kaynak/tests/updates/test_installed_app.py", line 6, in <module>
+    from src.updates.central_updates import UpdateError
+  File "/tmp/pn/ParaNoya-kaynak/src/updates/central_updates.py", line 7, in <module>
+    from src.updates.signed_release import read_signed_manifest, SignatureError
+  File "/tmp/pn/ParaNoya-kaynak/src/updates/signed_release.py", line 4, in <module>
+    from nacl.exceptions import BadSignatureError
+ModuleNotFoundError: No module named 'nacl'
+
+
+======================================================================
+ERROR: tests.updates.test_manifest_selected_installer (unittest.loader._FailedTest.tests.updates.test_manifest_selected_installer)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: tests.updates.test_manifest_selected_installer
+Traceback (most recent call last):
+  File "/usr/lib/python3.13/unittest/loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/usr/lib/python3.13/unittest/loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "/tmp/pn/ParaNoya-kaynak/tests/updates/test_manifest_selected_installer.py", line 8, in <module>
+    from nacl.signing import SigningKey
+ModuleNotFoundError: No module named 'nacl'
+
+
+======================================================================
+ERROR: tests.updates.test_release_signing (unittest.loader._FailedTest.tests.updates.test_release_signing)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: tests.updates.test_release_signing
+Traceback (most recent call last):
+  File "/usr/lib/python3.13/unittest/loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/usr/lib/python3.13/unittest/loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "/tmp/pn/ParaNoya-kaynak/tests/updates/test_release_signing.py", line 5, in <module>
+    from nacl.signing import SigningKey
+ModuleNotFoundError: No module named 'nacl'
+
+
+======================================================================
+ERROR: tests.updates.test_signed_release (unittest.loader._FailedTest.tests.updates.test_signed_release)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: tests.updates.test_signed_release
+Traceback (most recent call last):
+  File "/usr/lib/python3.13/unittest/loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/usr/lib/python3.13/unittest/loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "/tmp/pn/ParaNoya-kaynak/tests/updates/test_signed_release.py", line 4, in <module>
+    from nacl.signing import SigningKey
+ModuleNotFoundError: No module named 'nacl'
+
+
+======================================================================
+ERROR: tests.updates.test_update_agent (unittest.loader._FailedTest.tests.updates.test_update_agent)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: tests.updates.test_update_agent
+Traceback (most recent call last):
+  File "/usr/lib/python3.13/unittest/loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/usr/lib/python3.13/unittest/loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "/tmp/pn/ParaNoya-kaynak/tests/updates/test_update_agent.py", line 7, in <module>
+    from src.updates.central_updates import UpdateError
+  File "/tmp/pn/ParaNoya-kaynak/src/updates/central_updates.py", line 7, in <module>
+    from src.updates.signed_release import read_signed_manifest, SignatureError
+  File "/tmp/pn/ParaNoya-kaynak/src/updates/signed_release.py", line 4, in <module>
+    from nacl.exceptions import BadSignatureError
+ModuleNotFoundError: No module named 'nacl'
+
+
+======================================================================
+ERROR: tests.updates.test_update_handoff (unittest.loader._FailedTest.tests.updates.test_update_handoff)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: tests.updates.test_update_handoff
+Traceback (most recent call last):
+  File "/usr/lib/python3.13/unittest/loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/usr/lib/python3.13/unittest/loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "/tmp/pn/ParaNoya-kaynak/tests/updates/test_update_handoff.py", line 6, in <module>
+    from src.updates.central_updates import UpdateError
+  File "/tmp/pn/ParaNoya-kaynak/src/updates/central_updates.py", line 7, in <module>
+    from src.updates.signed_release import read_signed_manifest, SignatureError
+  File "/tmp/pn/ParaNoya-kaynak/src/updates/signed_release.py", line 4, in <module>
+    from nacl.exceptions import BadSignatureError
+ModuleNotFoundError: No module named 'nacl'
+
+
+======================================================================
+ERROR: tests.updates.test_update_install_preflight (unittest.loader._FailedTest.tests.updates.test_update_install_preflight)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: tests.updates.test_update_install_preflight
+Traceback (most recent call last):
+  File "/usr/lib/python3.13/unittest/loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/usr/lib/python3.13/unittest/loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "/tmp/pn/ParaNoya-kaynak/tests/updates/test_update_install_preflight.py", line 8, in <module>
+    from src.updates.central_updates import UpdateError
+  File "/tmp/pn/ParaNoya-kaynak/src/updates/central_updates.py", line 7, in <module>
+    from src.updates.signed_release import read_signed_manifest, SignatureError
+  File "/tmp/pn/ParaNoya-kaynak/src/updates/signed_release.py", line 4, in <module>
+    from nacl.exceptions import BadSignatureError
+ModuleNotFoundError: No module named 'nacl'
+
+
+======================================================================
+ERROR: tests.updates.test_update_runner (unittest.loader._FailedTest.tests.updates.test_update_runner)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: tests.updates.test_update_runner
+Traceback (most recent call last):
+  File "/usr/lib/python3.13/unittest/loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/usr/lib/python3.13/unittest/loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "/tmp/pn/ParaNoya-kaynak/tests/updates/test_update_runner.py", line 6, in <module>
+    from src.updates.central_updates import UpdateError
+  File "/tmp/pn/ParaNoya-kaynak/src/updates/central_updates.py", line 7, in <module>
+    from src.updates.signed_release import read_signed_manifest, SignatureError
+  File "/tmp/pn/ParaNoya-kaynak/src/updates/signed_release.py", line 4, in <module>
+    from nacl.exceptions import BadSignatureError
+ModuleNotFoundError: No module named 'nacl'
+
+
+======================================================================
+ERROR: tests.updates.test_update_signed_flow (unittest.loader._FailedTest.tests.updates.test_update_signed_flow)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: tests.updates.test_update_signed_flow
+Traceback (most recent call last):
+  File "/usr/lib/python3.13/unittest/loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/usr/lib/python3.13/unittest/loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "/tmp/pn/ParaNoya-kaynak/tests/updates/test_update_signed_flow.py", line 11, in <module>
+    from nacl.signing import SigningKey
+ModuleNotFoundError: No module named 'nacl'
+
+
+======================================================================
+ERROR: tests.updates.test_verified_download (unittest.loader._FailedTest.tests.updates.test_verified_download)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: tests.updates.test_verified_download
+Traceback (most recent call last):
+  File "/usr/lib/python3.13/unittest/loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/usr/lib/python3.13/unittest/loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "/tmp/pn/ParaNoya-kaynak/tests/updates/test_verified_download.py", line 6, in <module>
+    from src.updates.central_updates import UpdateError
+  File "/tmp/pn/ParaNoya-kaynak/src/updates/central_updates.py", line 7, in <module>
+    from src.updates.signed_release import read_signed_manifest, SignatureError
+  File "/tmp/pn/ParaNoya-kaynak/src/updates/signed_release.py", line 4, in <module>
+    from nacl.exceptions import BadSignatureError
+ModuleNotFoundError: No module named 'nacl'
+
+
+----------------------------------------------------------------------
+Ran 219 tests in 7.965s
+
+FAILED (errors=16, skipped=2)

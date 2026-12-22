@@ -1,0 +1,20 @@
+__pycache__/
+*.py[cod]
+.venv/
+build/
+dist/
+installer-output/
+release-output/
+*.db
+*.db-*
+*.sqlite*
+.env*
+*.pem
+*.key
+backups/
+documents/
+AileFinans/
+smoke-*.json
+
+# Optional user-supplied OCR binaries; never commit vendor executables
+packaging/ocr-runtime/
