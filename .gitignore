@@ -12,7 +12,7 @@ release-output/
 *.pem
 *.key
 backups/
-documents/
+/documents/
 AileFinans/
 smoke-*.json
 
